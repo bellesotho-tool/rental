@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香港租盤列表</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; background-color: #f5f6f7; color: #333; display: flex; flex-direction: column; height: 100vh; }
+
+        /* 頂部導航 (綠色) */
+        .navbar { background-color: #2e7d32; color: white; padding: 15px 25px; font-size: 18px; font-weight: bold; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .navbar span { font-size: 14px; font-weight: normal; }
+
+        /* 主容器 */
+        .container { max-width: 900px; margin: 20px auto; width: 100%; padding: 0 15px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+
+        /* 卡片設計 */
+        .property-card { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; padding: 15px; gap: 20px; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; position: relative; text-decoration: none; color: inherit; }
+        .property-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-color: #2e7d32; transform: translateY(-2px); }
+
+        /* 卡片縮圖模擬 */
+        .card-img-box { width: 200px; height: 130px; background-color: #e8f5e9; border-radius: 6px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #2e7d32; font-size: 13px; font-weight: bold; position: relative; gap: 5px; }
+        .tag { position: absolute; top: 8px; left: 8px; background: #2e7d32; color: white; padding: 2px 6px; font-size: 11px; border-radius: 3px; }
+
+        /* 卡片資訊 */
+        .card-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-title { font-size: 18px; font-weight: bold; color: #111; margin-bottom: 4px; }
+        .card-desc { font-size: 13px; color: #666; margin-bottom: 8px; }
+        .card-specs { display: flex; gap: 20px; font-size: 14px; border-top: 1px solid #eee; padding-top: 8px; color: #444; }
+        .card-price { font-size: 20px; font-weight: bold; color: #2e7d32; text-align: right; }
+        .price-box { display: flex; justify-content: space-between; align-items: flex-end; }
+        .hint-text { font-size: 12px; color: #888; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部標題列 -->
+    <div class="navbar">
+        <div>🏠 香港地產租盤資訊系統</div>
+        <span>點擊卡片即可前往中原查看詳情 ↗</span>
+    </div>
+
+    <!-- 列表區域 -->
+    <div class="container" id="cardList"></div>
+
+    <script>
+        const properties = [
+            { area: "屯門", region: "置樂", name: "錦暉花園 4座", size: 537, price: 11000, link: "https://hk.centanet.com/findproperty/detail/%E9%8C%A6%E6%9A%89%E8%8A%B1%E5%9C%92-4%E5%BA%A7_CFP462?theme=rent" },
+            { area: "屯門", region: "豐澤", name: "澤豐花園 澤國樓", size: 433, price: 11000, link: "https://hk.centanet.com/findproperty/detail/%E6%BE%A4%E8%B1%90%E8%8A%B1%E5%9C%92-%E6%BE%A4%E5%9C%8B%E6%A8%93-1%E5%BA%A7_CFN315?theme=rent" },
+            { area: "屯門", region: "屯門碼頭", name: "悅湖山莊 3座", size: 592, price: 12000, link: "https://hk.centanet.com/findproperty/detail/%E6%82%85%E6%B9%96%E5%B1%85-3%E5%BA%A7_CED461?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 麗湖居9座", size: 547, price: 12500, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-5%E6%9C%9F-%E9%BA%97%E6%B9%96%E5%B1%85-9%E5%BA%A7_CJP599?theme=rent" },
+            { area: "屯門", region: "藍地", name: "豫豐花園 13座高層", size: 568, price: 12500, link: "https://hk.centanet.com/findproperty/detail/%E8%B1%AB%E8%B1%90%E8%8A%B1%E5%9C%92-13%E5%BA%A7_CIU272?theme=rent" },
+            { area: "屯門", region: "置樂", name: "錦暉花園 1座", size: 537, price: 12800, link: "https://hk.centanet.com/findproperty/detail/%E9%8C%A6%E6%9A%89%E8%8A%B1%E5%9C%92-1%E5%BA%A7_CFH044?theme=rent" },
+            { area: "屯門", region: "藍地", name: "豫豐花園 10座", size: 568, price: 13000, link: "https://hk.centanet.com/findproperty/detail/%E8%B1%AB%E8%B1%90%E8%8A%B1%E5%9C%92-10%E5%BA%A7_CIT841?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 麗湖居8座", size: 546, price: 13000, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-5%E6%9C%9F-%E9%BA%97%E6%B9%96%E5%B1%85-8%E5%BA%A7_CJC705?theme=rent" },
+            { area: "元朗", region: "唐人新村", name: "啟欣軒 2期1座C室", size: 654, price: 13000, link: "https://hk.centanet.com/findproperty/detail/%E5%95%9F%E6%AC%A3%E8%BB%92-2%E6%9C%9F-1%E5%BA%A7_CQP181?theme=rent" },
+            { area: "屯門", region: "藍地", name: "翠薈 低層", size: 547, price: 13000, link: "https://hk.centanet.com/findproperty/detail/%E7%BF%A0%E8%96%88_CIX223?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 麗湖居1座", size: 550, price: 13000, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-5%E6%9C%9F-%E9%BA%97%E6%B9%96%E5%B1%85-1%E5%BA%A7_CJD727?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 賞湖居1座", size: 552, price: 13500, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-2%E6%9C%9F-%E8%B3%9E%E6%B9%96%E5%B1%85-1%E5%BA%A7_CJK959?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 麗湖居9座", size: 544, price: 13500, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-5%E6%9C%9F-%E9%BA%97%E6%B9%96%E5%B1%85-9%E5%BA%A7_CJG394?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 麗湖居4座低層C室", size: 546, price: 13500, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-5%E6%9C%9F-%E9%BA%97%E6%B9%96%E5%B1%85-4%E5%BA%A7_CJO020?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 樂湖居6座", size: 551, price: 13500, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-1%E6%9C%9F-%E6%A8%82%E6%B9%96%E5%B1%85-6%E5%BA%A7_CJC167?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 美湖居1座", size: 544, price: 13500, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-6%E6%9C%9F-%E7%BE%8E%E6%B9%96%E5%B1%85-1%E5%BA%A7_CJT449?theme=rent" },
+            { area: "屯門", region: "屯門碼頭", name: "悅湖山莊 13座", size: 431, price: 13500, link: "https://hk.centanet.com/findproperty/detail/%E6%82%85%E6%B9%96%E5%B1%85-13%E5%BA%A7_CFS401?theme=rent" },
+            { area: "屯門", region: "豐澤", name: "澤豐花園 高層G室", size: 593, price: 13500, link: "https://hk.centanet.com/findproperty/detail/%E6%BE%A4%E8%B1%90%E8%8A%B1%E5%9C%92_CGF882?theme=rent" },
+            { area: "屯門", region: "兆康", name: "兆康苑 兆暉閣低層8室", size: 568, price: 13500, link: "https://hk.centanet.com/findproperty/detail/%E5%85%86%E5%BA%B7%E8%8B%91-%E5%85%86%E6%9A%89%E9%96%A3-O%E5%BA%A7_CGB013?theme=rent" },
+            { area: "屯門", region: "三聖", name: "恆福花園", size: 529, price: 13500, link: "https://hk.centanet.com/findproperty/detail/%E6%81%86%E7%A6%8F%E8%8A%B1%E5%9C%92_CGD180?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 麗湖居4座低層G室", size: 547, price: 13800, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-5%E6%9C%9F-%E9%BA%97%E6%B9%96%E5%B1%85-4%E5%BA%A7_CJO178?theme=rent" },
+            { area: "屯門", region: "大興", name: "大興花園 1期2座低層B室", size: 515, price: 13800, link: "https://hk.centanet.com/findproperty/detail/%E5%A4%A7%E8%88%88%E8%8A%B1%E5%9C%92-1%E6%9C%9F-2%E5%BA%A7_CGO080?theme=rent" },
+            { area: "元朗", region: "元朗市", name: "富盛大廈 高層", size: 484, price: 13800, link: "https://hk.centanet.com/findproperty/detail/%E5%AF%8C%E7%9B%9B%E5%A4%A7%E5%BB%88_COU475?theme=rent" },
+            { area: "屯門", region: "大興", name: "大興花園 1期2座", size: 515, price: 13800, link: "https://hk.centanet.com/findproperty/detail/%E5%A4%A7%E8%88%88%E8%8A%B1%E5%9C%92-1%E6%9C%9F-2%E5%BA%A7_CGJ269?theme=rent" },
+            { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 景湖居13座高層C室", size: 546, price: 14000, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-7%E6%9C%9F-%E6%99%AF%E6%B9%96%E5%B1%85-13%E5%BA%A7_CJO671?theme=rent" }
+        ];
+
+        const container = document.getElementById('cardList');
+        properties.forEach(item => {
+            const card = document.createElement('a');
+            card.className = 'property-card';
+            card.href = item.link;
+            card.target = '_blank';
+            card.innerHTML = `
+                <div class="card-img-box">
+                    <span class="tag">出租</span>
+                    <span>中原房源</span>
+                    <span class="hint-text">點擊前往 ↗</span>
+                </div>
+                <div class="card-info">
+                    <div>
+                        <div class="card-title">${item.name}</div>
+                        <div class="card-desc">${item.area} · ${item.region}</div>
+                    </div>
+                    <div class="price-box">
+                        <div class="card-specs">
+                            <span>實用 <b>${item.size} 呎</b></span>
+                            <span>@$${Math.round(item.price/item.size)}/呎</span>
+                        </div>
+                        <div class="card-price">$${item.price.toLocaleString()}</div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    </script>
+</body>
+</html>
