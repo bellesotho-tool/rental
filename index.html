@@ -15,6 +15,13 @@
         /* 主容器 */
         .container { max-width: 900px; margin: 20px auto; width: 100%; padding: 0 15px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
 
+        /* 篩選列樣式 */
+        .filter-bar { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; gap: 10px; }
+        .filter-bar input, .filter-bar select { padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; transition: border-color 0.2s; }
+        .filter-bar input { flex: 2; }
+        .filter-bar select { flex: 1; }
+        .filter-bar input:focus, .filter-bar select:focus { border-color: #2e7d32; }
+
         /* 卡片設計 */
         .property-card { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; padding: 15px; gap: 20px; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; position: relative; text-decoration: none; color: inherit; }
         .property-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-color: #2e7d32; transform: translateY(-2px); }
@@ -31,6 +38,8 @@
         .card-price { font-size: 20px; font-weight: bold; color: #2e7d32; text-align: right; }
         .price-box { display: flex; justify-content: space-between; align-items: flex-end; }
         .hint-text { font-size: 12px; color: #888; margin-top: 4px; }
+        
+        .no-result { text-align: center; color: #777; padding: 40px; font-size: 15px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     </style>
 </head>
 <body>
@@ -42,7 +51,21 @@
     </div>
 
     <!-- 列表區域 -->
-    <div class="container" id="cardList"></div>
+    <div class="container">
+        <!-- 篩選控制列 -->
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="輸入屋苑名稱、區域..." onkeyup="filterProperties()">
+            <select id="areaSelect" onchange="filterProperties()">
+                <option value="">所有地區</option>
+                <option value="屯門">屯門</option>
+                <option value="天水圍">天水圍</option>
+                <option value="元朗">元朗</option>
+            </select>
+        </div>
+
+        <!-- 卡片清單容器 -->
+        <div id="cardList" style="display: flex; flex-direction: column; gap: 15px;"></div>
+    </div>
 
     <script>
         const properties = [
@@ -73,34 +96,59 @@
             { area: "天水圍", region: "嘉湖銀座", name: "嘉湖山莊 景湖居13座高層C室", size: 546, price: 14000, link: "https://hk.centanet.com/findproperty/detail/%E5%98%89%E6%B9%96%E5%B1%85-7%E6%9C%9F-%E6%99%AF%E6%B9%96%E5%B1%85-13%E5%BA%A7_CJO671?theme=rent" }
         ];
 
-        const container = document.getElementById('cardList');
-        properties.forEach(item => {
-            const card = document.createElement('a');
-            card.className = 'property-card';
-            card.href = item.link;
-            card.target = '_blank';
-            card.innerHTML = `
-                <div class="card-img-box">
-                    <span class="tag">出租</span>
-                    <span>中原房源</span>
-                    <span class="hint-text">點擊前往 ↗</span>
-                </div>
-                <div class="card-info">
-                    <div>
-                        <div class="card-title">${item.name}</div>
-                        <div class="card-desc">${item.area} · ${item.region}</div>
+        function renderCards(data) {
+            const container = document.getElementById('cardList');
+            container.innerHTML = '';
+
+            if (data.length === 0) {
+                container.innerHTML = '<div class="no-result">沒有找到符合條件的租盤</div>';
+                return;
+            }
+
+            data.forEach(item => {
+                const card = document.createElement('a');
+                card.className = 'property-card';
+                card.href = item.link;
+                card.target = '_blank';
+                card.innerHTML = `
+                    <div class="card-img-box">
+                        <span class="tag">出租</span>
+                        <span>中原房源</span>
+                        <span class="hint-text">點擊前往 ↗</span>
                     </div>
-                    <div class="price-box">
-                        <div class="card-specs">
-                            <span>實用 <b>${item.size} 呎</b></span>
-                            <span>@$${Math.round(item.price/item.size)}/呎</span>
+                    <div class="card-info">
+                        <div>
+                            <div class="card-title">${item.name}</div>
+                            <div class="card-desc">${item.area} · ${item.region}</div>
                         </div>
-                        <div class="card-price">$${item.price.toLocaleString()}</div>
+                        <div class="price-box">
+                            <div class="card-specs">
+                                <span>實用 <b>${item.size} 呎</b></span>
+                                <span>@$${Math.round(item.price/item.size)}/呎</span>
+                            </div>
+                            <div class="card-price">$${item.price.toLocaleString()}</div>
+                        </div>
                     </div>
-                </div>
-            `;
-            container.appendChild(card);
-        });
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterProperties() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const selectedArea = document.getElementById('areaSelect').value;
+
+            const filtered = properties.filter(item => {
+                const matchKeyword = item.name.toLowerCase().includes(keyword) || item.region.toLowerCase().includes(keyword);
+                const matchArea = selectedArea === "" || item.area === selectedArea;
+                return matchKeyword && matchArea;
+            });
+
+            renderCards(filtered);
+        }
+
+        // 初始化載入全部
+        renderCards(properties);
     </script>
 </body>
 </html>
